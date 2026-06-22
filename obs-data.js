@@ -1,0 +1,1 @@
+window.obsData = {"progress":0.010969,"duration":136.089,"isPlaying":true,"title":"adaptive strike","artist":"shadowraze, LXNER, quiizzzmeow","cover":"cover.jpg?cache=039a9b7feba3459f94e6b096aeb95cc3","isSeek":false,"updatedAt":1782121231206};

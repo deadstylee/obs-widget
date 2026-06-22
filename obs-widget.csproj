@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AssemblyName>obs-widget</AssemblyName>
+    <RootNamespace>ObsWidget</RootNamespace>
+    <PackageId>obs-widget</PackageId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="obs-widget.html">
+      <LogicalName>obs.obs-widget.html</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="soundcloud.svg" Condition="Exists('soundcloud.svg')">
+      <LogicalName>obs.soundcloud.svg</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="logo.svg" Condition="Exists('logo.svg')">
+      <LogicalName>obs.logo.svg</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="alternative-cover.jpg" Condition="Exists('alternative-cover.jpg')">
+      <LogicalName>obs.alternative-cover.jpg</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

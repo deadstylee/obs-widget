@@ -1,0 +1,19 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <!-- background -->
+    <rect x="48" y="48" width="416" height="416" rx="96" fill="#0A0A0A"></rect>
+
+    <!-- glow border -->
+    <rect x="48" y="48" width="416" height="416" rx="96" stroke="white" stroke-opacity="0.08" stroke-width="6"></rect>
+
+    <!-- waveform -->
+    <rect x="140" y="220" width="24" height="72" rx="8" fill="white" opacity="0.85"></rect>
+    <rect x="192" y="180" width="24" height="152" rx="8" fill="white" opacity="0.9"></rect>
+    <rect x="244" y="240" width="24" height="32" rx="8" fill="white" opacity="0.75"></rect>
+    <rect x="296" y="170" width="24" height="172" rx="8" fill="white" opacity="0.9"></rect>
+    <rect x="348" y="230" width="24" height="52" rx="8" fill="white" opacity="0.8"></rect>
+
+    <!-- play dot -->
+    <circle cx="256" cy="360" r="10" fill="white"></circle>
+
+</svg>

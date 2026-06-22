@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>music is now playing #deadstylee</title>
+
+	<style id="base-css">
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+		body { background: transparent; overflow: hidden; color: #fff; font-family: Inter, Arial, sans-serif; }
+		.nothing-playing { text-align:center; width:100%; padding:20px; color: rgba(255,255,255,0.75); }
+		.pulse { animation: pulse 2s infinite; }
+		@keyframes pulse { 0%{opacity:.5}50%{opacity:1}100%{opacity:.5} }
+	</style>
+
+	<style id="custom-css">
+	@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+	:root{ --bg1:#0a0a0a; --bg2:#141414; --muted:rgba(255,255,255,0.65); --glass:rgba(255,255,255,0.04); }
+	*{box-sizing:border-box}
+	body{font-family:Inter,Arial;margin:8px}
+
+	.widget-container{position:relative;width:760px;max-width:100%;padding:18px;display:flex;align-items:center;gap:18px;border-radius:14px;
+	  background:linear-gradient(180deg,var(--bg1),var(--bg2));border:1px solid rgba(255,255,255,0.06);box-shadow:0 18px 60px rgba(0,0,0,.6);}
+
+	.app-logo{position:absolute;right:12px;top:12px;width:36px;height:36px;opacity:.95;border-radius:8px;overflow:hidden}
+
+
+
+	.cover{width:98px;height:98px;flex:0 0 98px;border-radius:12px;overflow:hidden;background:#111}
+	.cover img{width:100%;height:100%;object-fit:cover;display:block}
+
+	.info{flex:1;min-width:0;padding-left:8px}
+	.title{font-size:18px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+	.artist{margin-top:6px;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+	.progress-container{display:flex;align-items:center;gap:12px;margin-top:14px}
+	.time-left,.time-total{color:var(--muted);font-size:13px;min-width:52px}
+	.progress-wrap{flex:1}
+	.progress{height:10px;background:var(--glass);border-radius:999px;overflow:hidden}
+	.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,#fff,#bfbfbf);transition:width .12s linear}
+
+	.nothing{width:100%;text-align:center;color:var(--muted);padding:18px;font-size:15px}
+	@media(max-width:420px){.title{font-size:15px}.cover{width:72px;height:72px}}
+	</style>
+</head>
+<body>
+	<div class="widget-container" id="widget">
+		<div id="nothing-playing" class="nothing-playing pulse">Ничего не воспроизводится</div>
+		<img id="appLogo" class="app-logo" src="logo.svg" alt="logo" onerror="this.style.display='none'">
+	</div>
+
+	<script>
+		// Сохранена структура скрипта: updateProgress() и loadData()
+		let currentState = null;
+		let isLoopRunning = false;
+		const widget = document.getElementById('widget');
+
+		function fmtTime(seconds){
+			if (!isFinite(seconds) || seconds <= 0) return '0:00';
+			const m = Math.floor(seconds/60); const s = Math.floor(seconds%60).toString().padStart(2,'0');
+			return m + ':' + s;
+		}
+
+		function updateProgress(){
+			if (!currentState) { isLoopRunning = false; return; }
+			const progressBar = document.getElementById('progress');
+			const timeLeft = document.getElementById('time-left');
+			const timeTotal = document.getElementById('time-total');
+
+			const elapsed = (Date.now() - (currentState.updatedAt || Date.now()))/1000;
+			const real = (currentState.progress || 0) + elapsed;
+			const pct = currentState.duration ? Math.min((real/currentState.duration)*100,100) : 0;
+
+			if (progressBar) progressBar.style.width = pct + '%';
+			if (timeLeft) timeLeft.textContent = fmtTime(real);
+			if (timeTotal) timeTotal.textContent = fmtTime(currentState.duration || 0);
+
+			if (currentState.isPlaying) requestAnimationFrame(updateProgress); else isLoopRunning = false;
+		}
+
+		function renderWidget(data){
+			const initial = (data.progress && data.duration) ? Math.min((data.progress/data.duration)*100,100) : 0;
+			const coverSrc = data.cover || 'alternative-cover.jpg';
+			widget.innerHTML = `
+				<div class="cover"><img id="cover-img" src="${coverSrc}" onerror="this.src='alternative-cover.jpg'"></div>
+				<div class="info">
+					<div class="title">${escapeHtml(data.title)}</div>
+					<div class="artist">${escapeHtml(data.artist || 'Неизвестный исполнитель')}</div>
+					<div class="progress-container">
+						<div class="time-left" id="time-left">${fmtTime(data.progress)}</div>
+						<div class="progress-wrap"><div class="progress"><div id="progress" class="progress-bar" style="width:${initial}%"></div></div></div>
+						<div class="time-total" id="time-total">${fmtTime(data.duration)}</div>
+					</div>
+				</div>`;
+
+
+			if (data.isPlaying && !isLoopRunning) { requestAnimationFrame(updateProgress); isLoopRunning = true; }
+		}
+
+		function loadData(){
+			const script = document.createElement('script');
+			script.src = './obs-data.js?t=' + Date.now();
+
+			script.onload = () => {
+				const data = window.obsData;
+				script.remove();
+
+				if (!data || !data.title){
+					widget.innerHTML = '<div class="nothing">Ничего не воспроизводится</div>';
+					currentState = null;
+					return;
+				}
+
+				// Обновляем только при изменении трека или статуса воспроизведения
+				if (!currentState || data.title !== currentState.title || data.isPlaying !== currentState.isPlaying || data.cover !== currentState.cover){
+					currentState = data;
+					renderWidget(data);
+				} else {
+					// обновляем числа для плавного прогресса
+					currentState.progress = data.progress;
+					currentState.duration = data.duration;
+					currentState.updatedAt = data.updatedAt;
+					currentState.isPlaying = data.isPlaying;
+				}
+			};
+
+			script.onerror = () => script.remove();
+			document.body.appendChild(script);
+		}
+
+		// сохранить структура: опрос каждые 3000ms
+		setInterval(loadData, 3000);
+		loadData();
+
+		function escapeHtml(s){ if (!s) return ''; return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+	</script>
+</body>
+</html>
